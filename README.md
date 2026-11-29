@@ -36,7 +36,10 @@ built with gcc 4.4 carrying
 [Tursi's libti99](https://github.com/tursilion/libti99), and tested in MAME's
 `ti99_4a` driver. The MSX2 port is Z80 again but a different toolchain and a
 much more capable video chip, built with [SDCC](https://sdcc.sourceforge.net/)
-and tested in [openMSX](https://openmsx.org/). The MS-DOS port is a sixth
+and tested in [openMSX](https://openmsx.org/). The TRS-80 Model 4 is Z80
+as well, with SDCC again, a program for LS-DOS 6 that takes over the
+machine's own 80x24 mode, tested in the
+[BMTRS80](https://github.com/jhonnaker1/bmtrs80) host simulator (SDLTRS). The MS-DOS port is a sixth
 CPU family — Intel x86, the 8088 in real mode — built with
 [Open Watcom](https://open-watcom.github.io/) and tested in
 [DOSBox-X](https://dosbox-x.com/) and [86Box](https://86box.net/). The
@@ -48,7 +51,7 @@ uses [llvm-mos](https://llvm-mos.org/) instead. Both are tested in
 
 Each platform is its own self-contained subdirectory sharing the same card
 game logic — `cards.c`, `game.c` and `ai.c` are byte-identical across all
-twenty-two C ports (the C64 OS assembly port shares no source; its C sibling does) —
+twenty-three C ports (the C64 OS assembly port shares no source; its C sibling does) —
 with a platform-specific video, sound, and input layer underneath, since the
 hardware capabilities vary wildly across this lineup. Their
 headers are shared too, apart from what the 68000's alignment rules force:
@@ -61,7 +64,7 @@ front. The byte-addressable CPUs neither need that padding nor can afford it
 differ anywhere in the repo. See the Atari ST/STE entry under Notes.
 
 **Prebuilt binaries** for every platform are attached to the
-[latest release (v1.0.13)](https://github.com/jhonnaker1/commodore-uno/releases/tag/v1.0.13)
+[latest release (v1.0.14)](https://github.com/jhonnaker1/commodore-uno/releases/tag/v1.0.14)
 — grab the one for your machine and run it in the matching emulator (per-file
 instructions are in the release notes). To build from source instead, see
 [Building](#building) below.
@@ -90,6 +93,7 @@ instructions are in the release notes). To build from source instead, see
 | [`mega65/`](mega65) | MEGA65 | Complete — the modern Commodore-65 recreation, in **two builds**. The C64-mode one (cc65, `$0801`) brings up the VIC-IV via [mega65-libc](https://github.com/mega65/mega65-libc) for a per-cell-color 40-column screen, a **VIC-II hardware-sprite** card toss on every play, and SID at `$D400`. The **native-mode** one (llvm-mos, `$2001` with a BASIC 65 header) runs in real C65/MEGA65 mode, where VIC-IV's H640 is genuinely available: **80 columns**, 5-wide card tiles with the value knocked out of a solid suit block, and an 11/9 hand split. (Legal-move dimming, stereo dual-SID, and a native-mode card toss are noted follow-ups — see [`mega65/`](mega65).) |
 | [`ti99/`](ti99) | Texas Instruments TI-99/4A | Complete — the only **TMS9900** machine here (16-bit, and a fifth CPU family), built with gcc 4.4 + [mburkley's TMS9900 patches](https://github.com/mburkley/tms9900-gcc) and [libti99](https://github.com/tursilion/libti99). Its TMS9918A has no per-cell colour at all — one 32-byte colour table colours *groups of eight character codes*, so colour belongs to the glyph, not the screen position. The port buys colour back by spending character codes on it: six 24-code ranges (four suits, wild, and a cursor highlight) each hold the same 23-glyph card alphabet in their own colour, giving solid colour card tiles like the X16/VBXE/F256 ports on hardware that nominally can't do them. SN76489 sound (three real voices, so chords rather than beeps). At ~12K it outgrows the 8K cartridge window, so it ships as a **16K two-bank cart whose ROM stub copies the game into the 32K expansion and runs it from RAM** — see [`ti99/`](ti99) |
 | [`msx2/`](msx2) | MSX2 (and MSX2+ / turbo R) | Complete — Z80 like the Spectrum port, but via [SDCC](https://sdcc.sourceforge.net/) rather than z88dk and with far better video to aim at. The MSX1's VDP is the same TMS9918A as the TI-99/4A, with the same colour-per-character-code constraint; the MSX2's **V9938** drops it and adds the two things this game wants — a **programmable palette** (SCREEN 5 is 256×212, 16 colours out of 512, so the suits are the real UNO colours rather than the nearest fixed ones) and a **hardware blitter**, which is what makes full pixel-art cards affordable on a 3.58MHz Z80 where the Amiga/ST ports need a 68000 to get the same look. Glyphs come from the machine's own ROM font via the `CGTBL` pointer, so the cartridge carries no font. AY-3-8910 PSG sound — three real voices, so chords; its tone constant `111861/Hz` is identical to the TI-99/4A's SN76489, both being divided down from the same colourburst crystal. Ships as a flat **16K cartridge ROM** (11,296 bytes used, so no bank switching), and runs unchanged on MSX2+ and turbo R — see [`msx2/`](msx2) |
+| [`trs80m4/`](trs80m4) | TRS-80 Model 4 (and 4D, 4P), LS-DOS 6 | Complete — Z80 with SDCC like the MSX2 port, but a **/CMD program for LS-DOS 6** that takes the machine over once loaded: interrupts off, the Model 4's own **80x24** mode set through port `84h`, the keyboard read straight off its matrix and the clock tick polled. The screen is drawn into a buffer and only changed rows are copied to video. Cards are **reverse-video tiles** (the Model 4 has no colour) with the suit's name on top, your hand two rows of ten. **1-bit speaker** sound from a tone loop that times itself in Z80 T-states, playing the Mac port's tunes. Its own crt0 and /CMD writer, and a script that writes an **LS-DOS data disk** byte for byte as LS-DOS's own FORMAT would. Ships as the bare `.cmd` and as that disk for drive :1 — see [`trs80m4/`](trs80m4) |
 | [`dos/`](dos) | IBM PC/XT and up, MS-DOS | Complete — a sixth CPU family (Intel **x86**), and the widest reach of anything here: built for the **8088 in real mode**, so one binary runs on a 1981 IBM PC, a Pentium, DOSBox and FreeDOS alike. Nothing in it needs a 286. CGA 80x25 colour text gives per-cell foreground *and* background like the X16/VBXE/F256 tile ports, but at twice the C64's width, so the whole hand fits as two straight rows of ten with no overlapping fan. The suits are the real UNO colours only because **blinking is turned off**: CGA's attribute byte has three bits of background, so backgrounds are normally the eight dark colours (yellow comes out brown) — clearing the blink bit re-purposes it as background intensity and unlocks all sixteen. PC-speaker sound (one square-wave voice, so arpeggios not chords), real arrow keys, and ESC quits to the DOS prompt. Also ships **EGA** (`make ega`) and **VGA** (`make vga`) builds from the same 8088 codebase: EGA mode 10h is **640x350 in 16 colours — the highest resolution of any port in this repo** — while VGA mode 13h is 320x200 with a programmable 256-colour palette, so the suits are the real UNO colours rather than the nearest of a fixed sixteen. The two are opposite kinds of hardware behind one `gfx.h`: EGA's four planes all live at `A000:0000` at once and a write triggers the card's ALU (Set/Reset plus a bit mask, with the latches loaded by a dummy read), while mode 13h is one byte per pixel and a store. Ships as three `.EXE`s and a 1.44M FAT12 floppy carrying all of them — see [`dos/`](dos) |
 
 ## Building
@@ -126,6 +130,7 @@ cd lisa && make run RETRO68=/path/to/Retro68-build/toolchain BMLISA=/path/to/BML
 cd next && make       # UNO.app -- run this ON the NeXT (or in Previous), see next/
 cd ti99 && make run  # build/uno.rpk in MAME's ti99_4a (needs the tms9900 toolchain, see ti99/)
 cd msx2 && make run  # build/uno.rom in openMSX (brew install sdcc; no system ROM of your own needed)
+cd trs80m4 && make run BMTRS80=/path/to/BMTRS80 TRS80ROMS=/path/to/trs80m3.zip LSDOS=/path/to/ld4-631.zip  # build/uno-trs80m4.dsk in BMTRS80's simulator, in a web page
 cd dos && make run   # build/UNO.EXE in DOSBox-X emulating CGA (also: make ega, make vga, make img)
 ```
 
@@ -306,6 +311,23 @@ documented **Z80 erratum**. If an interrupt lands during that one
 instruction the saved state reads as "disabled", the matching `ei` is
 skipped, and interrupts stay off permanently: the frame counter stops and
 the game freezes mid-turn. Plain `di`/`ei` is the fix.
+
+The TRS-80 Model 4 port uses the same SDCC, with its own crt0 for LS-DOS 6
+(programs load at `3000h`) and a few lines of Python that turn SDCC's
+Intel hex into the /CMD load module format:
+
+```sh
+cd trs80m4 && make        # build/UNO.CMD
+cd trs80m4 && make disk   # build/uno-trs80m4.dsk, an LS-DOS data disk with UNO on it
+```
+
+Under LS-DOS 6, `UNO` at the `LS-DOS Ready` prompt starts it, from any
+drive: put the data disk in drive :1 beside an LS-DOS 6.3.1 system disk
+(free from [Tim Mann's site](https://tim-mann.org/misosys.html)). `make run` does that in
+[BMTRS80](https://github.com/jhonnaker1/bmtrs80)'s host simulator in a web
+page, typing the date and `UNO` for you; it needs a BMTRS80 checkout
+(`BMTRS80=`), MAME's `trs80m3.zip` for Tandy's ROM (`TRS80ROMS=`) and
+`ld4-631.zip`, the LS-DOS disk (`LSDOS=`).
 
 The MEGA65's second build is the other painless one, and the only C compiler
 here aimed at a 6502-family machine that isn't cc65 — cc65 has no MEGA65
@@ -702,6 +724,18 @@ each machine that cost the most time to work out.
   status register 0 every frame to acknowledge the VDP interrupt, and
   leaving it pointed elsewhere wedges the machine. See `msx2/README.md`.
 
+- **TRS-80 Model 4**: the data disk. Nothing on a modern machine writes an
+  LS-DOS 6 filesystem, so `trs80m4/tools/mkdsk.py` does, and the reference
+  it was checked against was LS-DOS itself: FORMAT run in the simulator on
+  a blank disk, then compared sector by sector. LS-DOS still caught one
+  mistake: `DIR` listed the file and `COPY` copied it, but running it said
+  "Record number out of range", because a file's ending record number
+  counts its part-filled last sector. The game itself turns interrupts off
+  for its whole run, so LS-DOS's own interrupt routines can't change the
+  screen mode under it, and still keeps time: the Model 4's clock tick
+  latches with interrupts off, and polling port `E0h` for it gives the
+  60 Hz the game loop runs on.
+
 - **MS-DOS**: the first working build had coloured speckles flickering across
   the screen during CPU turns. That is not a bug — it is **CGA snow**, a
   genuine defect in the IBM CGA card. The 6845 CRTC and the CPU share the
@@ -731,7 +765,7 @@ files are not covered by the above: `c64os/inc/` (the C64 OS SDK headers from
 cross-assembler, see [`c64os/tools/LICENSE`](c64os/tools/LICENSE)).
 
 No machine ROMs are included anywhere in this repo — the ports that need one
-(CoCo 3, Atari XL/XE, Atari ST, Amiga, MEGA65, Apple Lisa, NeXT) expect you to
-supply your own. The NeXT port also needs NeXTSTEP 3.3 itself, which isn't
+(CoCo 3, Atari XL/XE, Atari ST, Amiga, MEGA65, Apple Lisa, NeXT, and the
+TRS-80 Model 4 in an emulator) expect you to supply your own. The NeXT port also needs NeXTSTEP 3.3 itself, which isn't
 included either.
 The MSX2 port needs none: openMSX ships the free C-BIOS, which runs it.

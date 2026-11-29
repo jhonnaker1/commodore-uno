@@ -36,7 +36,8 @@ half a minute. Ctrl+C stops it.
 
 ## Running it
 
-Two ways, both under LS-DOS 6 (6.3.1 is free from Tim Mann's site):
+Two ways, both under LS-DOS 6 (6.3.1 is free from
+[Tim Mann's site](https://tim-mann.org/misosys.html), `ld4-631.zip`):
 
 - **The data disk**, `uno-trs80m4.dsk`: a 40 track, single sided, double
   density disk in the JV3 format, which SDLTRS, xtrs, trs80gp and the
