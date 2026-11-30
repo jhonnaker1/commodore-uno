@@ -39,7 +39,10 @@ much more capable video chip, built with [SDCC](https://sdcc.sourceforge.net/)
 and tested in [openMSX](https://openmsx.org/). The TRS-80 Model 4 is Z80
 as well, with SDCC again, a program for LS-DOS 6 that takes over the
 machine's own 80x24 mode, tested in the
-[BMTRS80](https://github.com/jhonnaker1/bmtrs80) host simulator (SDLTRS). The MS-DOS port is a sixth
+[BMTRS80](https://github.com/jhonnaker1/bmtrs80) host simulator (SDLTRS). The Coleco ADAM
+is Z80 with SDCC once more, a program the ADAM starts from its own disk or
+data pack, tested in MAME's `adam` and the
+[BMAdam](https://github.com/jhonnaker1/bmadam) host simulator (adamcore). The MS-DOS port is a sixth
 CPU family — Intel x86, the 8088 in real mode — built with
 [Open Watcom](https://open-watcom.github.io/) and tested in
 [DOSBox-X](https://dosbox-x.com/) and [86Box](https://86box.net/). The
@@ -51,7 +54,7 @@ uses [llvm-mos](https://llvm-mos.org/) instead. Both are tested in
 
 Each platform is its own self-contained subdirectory sharing the same card
 game logic — `cards.c`, `game.c` and `ai.c` are byte-identical across all
-twenty-three C ports (the C64 OS assembly port shares no source; its C sibling does) —
+twenty-four C ports (the C64 OS assembly port shares no source; its C sibling does) —
 with a platform-specific video, sound, and input layer underneath, since the
 hardware capabilities vary wildly across this lineup. Their
 headers are shared too, apart from what the 68000's alignment rules force:
@@ -64,7 +67,7 @@ front. The byte-addressable CPUs neither need that padding nor can afford it
 differ anywhere in the repo. See the Atari ST/STE entry under Notes.
 
 **Prebuilt binaries** for every platform are attached to the
-[latest release (v1.0.14)](https://github.com/jhonnaker1/commodore-uno/releases/tag/v1.0.14)
+[latest release (v1.0.15)](https://github.com/jhonnaker1/commodore-uno/releases/tag/v1.0.15)
 — grab the one for your machine and run it in the matching emulator (per-file
 instructions are in the release notes). To build from source instead, see
 [Building](#building) below.
@@ -94,6 +97,7 @@ instructions are in the release notes). To build from source instead, see
 | [`ti99/`](ti99) | Texas Instruments TI-99/4A | Complete — the only **TMS9900** machine here (16-bit, and a fifth CPU family), built with gcc 4.4 + [mburkley's TMS9900 patches](https://github.com/mburkley/tms9900-gcc) and [libti99](https://github.com/tursilion/libti99). Its TMS9918A has no per-cell colour at all — one 32-byte colour table colours *groups of eight character codes*, so colour belongs to the glyph, not the screen position. The port buys colour back by spending character codes on it: six 24-code ranges (four suits, wild, and a cursor highlight) each hold the same 23-glyph card alphabet in their own colour, giving solid colour card tiles like the X16/VBXE/F256 ports on hardware that nominally can't do them. SN76489 sound (three real voices, so chords rather than beeps). At ~12K it outgrows the 8K cartridge window, so it ships as a **16K two-bank cart whose ROM stub copies the game into the 32K expansion and runs it from RAM** — see [`ti99/`](ti99) |
 | [`msx2/`](msx2) | MSX2 (and MSX2+ / turbo R) | Complete — Z80 like the Spectrum port, but via [SDCC](https://sdcc.sourceforge.net/) rather than z88dk and with far better video to aim at. The MSX1's VDP is the same TMS9918A as the TI-99/4A, with the same colour-per-character-code constraint; the MSX2's **V9938** drops it and adds the two things this game wants — a **programmable palette** (SCREEN 5 is 256×212, 16 colours out of 512, so the suits are the real UNO colours rather than the nearest fixed ones) and a **hardware blitter**, which is what makes full pixel-art cards affordable on a 3.58MHz Z80 where the Amiga/ST ports need a 68000 to get the same look. Glyphs come from the machine's own ROM font via the `CGTBL` pointer, so the cartridge carries no font. AY-3-8910 PSG sound — three real voices, so chords; its tone constant `111861/Hz` is identical to the TI-99/4A's SN76489, both being divided down from the same colourburst crystal. Ships as a flat **16K cartridge ROM** (11,296 bytes used, so no bank switching), and runs unchanged on MSX2+ and turbo R — see [`msx2/`](msx2) |
 | [`trs80m4/`](trs80m4) | TRS-80 Model 4 (and 4D, 4P), LS-DOS 6 | Complete — Z80 with SDCC like the MSX2 port, but a **/CMD program for LS-DOS 6** that takes the machine over once loaded: interrupts off, the Model 4's own **80x24** mode set through port `84h`, the keyboard read straight off its matrix and the clock tick polled. The screen is drawn into a buffer and only changed rows are copied to video. Cards are **reverse-video tiles** (the Model 4 has no colour) with the suit's name on top, your hand two rows of ten. **1-bit speaker** sound from a tone loop that times itself in Z80 T-states, playing the Mac port's tunes. Its own crt0 and /CMD writer, and a script that writes an **LS-DOS data disk** byte for byte as LS-DOS's own FORMAT would. Ships as the bare `.cmd` and as that disk for drive :1 — see [`trs80m4/`](trs80m4) |
+| [`adam/`](adam) | Coleco ADAM | Complete — Z80 with SDCC like the MSX2 and TRS-80 ports, a program the ADAM **starts by itself from a disk or a data pack**: EOS, its operating system, loads block 0 at `C800h`, and that boot block loads the rest at `0100h` with EOS's own READ BLOCK and runs it. Its video and sound chips are the TI-99/4A's (TMS9928A and SN76489), so the screen is that port's: 32x24, the cards **solid colour tiles** bought by giving each colour its own copy of the card glyphs, the changed rows sent to the VDP in the vertical blank. The keyboard is a device on AdamNet, read through EOS without waiting on it, and the joystick in hand controller 1 works too. **Three-voice** sound: the Mac port's tunes, ending on chords. Ships as a `.dsk` disk image and a `.ddp` data pack — see [`adam/`](adam) |
 | [`dos/`](dos) | IBM PC/XT and up, MS-DOS | Complete — a sixth CPU family (Intel **x86**), and the widest reach of anything here: built for the **8088 in real mode**, so one binary runs on a 1981 IBM PC, a Pentium, DOSBox and FreeDOS alike. Nothing in it needs a 286. CGA 80x25 colour text gives per-cell foreground *and* background like the X16/VBXE/F256 tile ports, but at twice the C64's width, so the whole hand fits as two straight rows of ten with no overlapping fan. The suits are the real UNO colours only because **blinking is turned off**: CGA's attribute byte has three bits of background, so backgrounds are normally the eight dark colours (yellow comes out brown) — clearing the blink bit re-purposes it as background intensity and unlocks all sixteen. PC-speaker sound (one square-wave voice, so arpeggios not chords), real arrow keys, and ESC quits to the DOS prompt. Also ships **EGA** (`make ega`) and **VGA** (`make vga`) builds from the same 8088 codebase: EGA mode 10h is **640x350 in 16 colours — the highest resolution of any port in this repo** — while VGA mode 13h is 320x200 with a programmable 256-colour palette, so the suits are the real UNO colours rather than the nearest of a fixed sixteen. The two are opposite kinds of hardware behind one `gfx.h`: EGA's four planes all live at `A000:0000` at once and a write triggers the card's ALU (Set/Reset plus a bit mask, with the latches loaded by a dummy read), while mode 13h is one byte per pixel and a store. Ships as three `.EXE`s and a 1.44M FAT12 floppy carrying all of them — see [`dos/`](dos) |
 
 ## Building
@@ -131,6 +135,7 @@ cd next && make       # UNO.app -- run this ON the NeXT (or in Previous), see ne
 cd ti99 && make run  # build/uno.rpk in MAME's ti99_4a (needs the tms9900 toolchain, see ti99/)
 cd msx2 && make run  # build/uno.rom in openMSX (brew install sdcc; no system ROM of your own needed)
 cd trs80m4 && make run BMTRS80=/path/to/BMTRS80 TRS80ROMS=/path/to/trs80m3.zip LSDOS=/path/to/ld4-631.zip  # build/uno-trs80m4.dsk in BMTRS80's simulator, in a web page
+cd adam && make run ADAMROMS=/path/to/adam.zip BMADAM=/path/to/BMAdam  # build/uno-adam.dsk in BMAdam's simulator, in a web page
 cd dos && make run   # build/UNO.EXE in DOSBox-X emulating CGA (also: make ega, make vga, make img)
 ```
 
@@ -328,6 +333,20 @@ drive: put the data disk in drive :1 beside an LS-DOS 6.3.1 system disk
 page, typing the date and `UNO` for you; it needs a BMTRS80 checkout
 (`BMTRS80=`), MAME's `trs80m3.zip` for Tandy's ROM (`TRS80ROMS=`) and
 `ld4-631.zip`, the LS-DOS disk (`LSDOS=`).
+
+The Coleco ADAM port uses SDCC too, with a boot block and a Python
+script that writes ADAM disk images and data packs:
+
+```sh
+cd adam && make           # build/uno-adam.dsk and build/uno-adam.ddp
+```
+
+The ADAM starts from whichever drive has media in it, so put the disk in
+disk drive 1 (or the data pack in data drive 1) and turn it on or pull
+computer reset. `make run` does that in
+[BMAdam](https://github.com/jhonnaker1/bmadam)'s host simulator in a web
+page; it needs a BMAdam checkout (`BMADAM=`) and MAME's `adam.zip` for the
+ADAM's ROMs (`ADAMROMS=`).
 
 The MEGA65's second build is the other painless one, and the only C compiler
 here aimed at a 6502-family machine that isn't cc65 — cc65 has no MEGA65
@@ -736,6 +755,17 @@ each machine that cost the most time to work out.
   latches with interrupts off, and polling port `E0h` for it gives the
   60 Hz the game loop runs on.
 
+- **Coleco ADAM**: the keyboard isn't a port the Z80 can read. It is a
+  device on AdamNet, the ADAM's network of 6801 microcontrollers, so the
+  game asks EOS for a key and looks for the answer a frame later, never
+  waiting on it. The disk images were the other open question: ADAM
+  emulators and FujiNet keep a 1K block as two 512-byte sectors laid out
+  5:1 around the track, and the milestone 1 test program checked a sum
+  over its own three blocks in both MAME (which runs the ADAM's real
+  AdamNet firmware) and BMAdam, so both of the layout's cases load whole.
+  The EOS entry points came from its programmer's manual and were checked
+  against a disassembly of EOS dumped from the emulator's memory.
+
 - **MS-DOS**: the first working build had coloured speckles flickering across
   the screen during CPU turns. That is not a bug — it is **CGA snow**, a
   genuine defect in the IBM CGA card. The 6845 CRTC and the CPU share the
@@ -765,7 +795,7 @@ files are not covered by the above: `c64os/inc/` (the C64 OS SDK headers from
 cross-assembler, see [`c64os/tools/LICENSE`](c64os/tools/LICENSE)).
 
 No machine ROMs are included anywhere in this repo — the ports that need one
-(CoCo 3, Atari XL/XE, Atari ST, Amiga, MEGA65, Apple Lisa, NeXT, and the
-TRS-80 Model 4 in an emulator) expect you to supply your own. The NeXT port also needs NeXTSTEP 3.3 itself, which isn't
+(CoCo 3, Atari XL/XE, Atari ST, Amiga, MEGA65, Apple Lisa, NeXT, the
+TRS-80 Model 4 in an emulator, and the Coleco ADAM) expect you to supply your own. The NeXT port also needs NeXTSTEP 3.3 itself, which isn't
 included either.
 The MSX2 port needs none: openMSX ships the free C-BIOS, which runs it.
