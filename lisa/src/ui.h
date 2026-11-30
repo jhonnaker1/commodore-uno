@@ -42,6 +42,10 @@ void ui_event_thinking(unsigned char idx);
    1 = Yes / 0 = No (CHALLENGE) */
 
 unsigned char ui_mode(void);
+
+/* The hand's first card on screen (0 until it scrolls): the slot keys
+   count from it, so 1 is always the leftmost card shown. */
+unsigned char ui_hand_first(void);
 unsigned char ui_hit(short x, short y);
 
 #endif

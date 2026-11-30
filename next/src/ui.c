@@ -256,8 +256,16 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
     unsigned char i, first = 0, n;
 
-    if (p->count > HAND_VISIBLE && cursor >= HAND_VISIBLE)
+    /* Past twenty cards the hand scrolls, and the window stays where it
+       is while the cursor is in it, so a card picked by its slot key
+       (which counts from the window's first card) doesn't move. */
+    first = hand_first;
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
         first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (p->count <= HAND_VISIBLE) first = 0;
+    else if (first > p->count - HAND_VISIBLE)
+        first = (unsigned char)(p->count - HAND_VISIBLE);
     n = (unsigned char)(p->count - first);
     if (n > HAND_VISIBLE) n = HAND_VISIBLE;
     hand_first = first;
@@ -452,6 +460,10 @@ void ui_event_thinking(unsigned char idx) {
 }
 
 /* ---- hit-testing ---- */
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
 
 unsigned char ui_mode(void) {
     return mode;

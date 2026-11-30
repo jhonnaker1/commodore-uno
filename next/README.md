@@ -54,7 +54,9 @@ is kept in the repository beside the script.
 **Click** a card to play it, or the deck to draw; in the colour picker
 click a colour, and at a challenge click Yes or No. The arrow keys (or
 `,` and `.`) move along the hand, Return or space plays, and up or `U`
-draws; `1`-`9`, `0` and `A`-`J` play the card in that slot. New Game
+draws; `1`-`9`, `0` and `A`-`J` play the card in that slot (counted from
+the first card shown, so past twenty, when the hand has scrolled, `1` is
+still the leftmost card on screen). New Game
 (Command-n) deals again at any point, and Quit (Command-q) or closing the
 window ends it.
 

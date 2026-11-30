@@ -51,7 +51,9 @@ game or the next one.
 The Lisa keyboard has no arrow keys. **,** and **.** (or the keypad's
 **4** and **6**) move along your hand, and **Return**, **Enter** or the
 space bar plays the card. **U** (or keypad **8**) draws. **1**–**9**,
-**0** and **A**–**J** play the card in that slot directly. In the colour
+**0** and **A**–**J** play the card in that slot directly (the slots
+count from the first card shown, so past twenty, when the hand has
+scrolled, **1** is still the leftmost card on screen). In the colour
 picker and at a challenge, the same keys move between choices and Return
 picks one.
 

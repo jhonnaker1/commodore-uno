@@ -53,7 +53,9 @@ Every card is a reverse-video tile with its suit's name on top and its
 value in the middle; your hand is two rows of ten, the chosen card raised
 with its key underneath. The arrow keys (or `,` and `.`) move along the
 hand, ENTER or the space bar plays the card, and U or the up arrow draws;
-`1`-`9`, `0` and `A`-`J` play the card in that slot directly. In the
+`1`-`9`, `0` and `A`-`J` play the card in that slot directly (the slots
+count from the first card shown, so past twenty, when the hand has
+scrolled, `1` is still the leftmost card on screen). In the
 colour picker and at a challenge, left and right choose and ENTER picks.
 BREAK goes back to LS-DOS.
 

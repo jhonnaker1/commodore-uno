@@ -23,10 +23,10 @@ static unsigned char from_key(int k) {
     default: break;
     }
     if (mode != UI_MODE_GAME) return 0;
-    if (k >= '1' && k <= '9') quick_select = (unsigned char)(k - '1');
-    else if (k == '0') quick_select = 9;
-    else if (k >= 'A' && k <= 'J') quick_select = (unsigned char)(10 + (k - 'A'));
-    else if (k >= 'a' && k <= 'j') quick_select = (unsigned char)(10 + (k - 'a'));
+    if (k >= '1' && k <= '9') quick_select = (unsigned char)(ui_hand_first() + (k - '1'));
+    else if (k == '0') quick_select = (unsigned char)(ui_hand_first() + 9);
+    else if (k >= 'A' && k <= 'J') quick_select = (unsigned char)(ui_hand_first() + 10 + (k - 'A'));
+    else if (k >= 'a' && k <= 'j') quick_select = (unsigned char)(ui_hand_first() + 10 + (k - 'a'));
     return 0;
 }
 

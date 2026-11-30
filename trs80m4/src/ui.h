@@ -36,4 +36,8 @@ void ui_event_thinking(unsigned char idx);
 
 unsigned char ui_mode(void);
 
+/* The hand's first card on screen (0 until it scrolls): the slot keys
+   count from it, so 1 is always the leftmost card shown. */
+unsigned char ui_hand_first(void);
+
 #endif

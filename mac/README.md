@@ -49,7 +49,9 @@ Click a card to play it, or click the deck to draw. Wild cards ask for a
 colour, and a Wild Draw Four played on you asks whether to challenge:
 click the answer. The keyboard does everything too — the arrow keys (or
 `,` and `.`) move, Return plays, `U` draws, and `1`–`9`, `0`, `A`–`J` play
-the card in that slot. **⌘N** (Game ▸ New Game) deals a fresh game at any
+the card in that slot (counted from the first card shown, so past
+twenty, when the hand has scrolled, `1` is still the leftmost card on
+screen). **⌘N** (Game ▸ New Game) deals a fresh game at any
 point, and **⌘Q** quits.
 
 ## How it works
@@ -88,7 +90,8 @@ point, and **⌘Q** quits.
   for UNO and a win, a falling pair for a failed challenge.
 - **Two rows of ten.** At 512×342 twenty whole cards fit, so unlike the
   Amiga and ST fans nothing overlaps. Past twenty the rows scroll with the
-  cursor, with `<` and `>` at the sides.
+  cursor, with `<` and `>` at the sides, and stay put while the cursor
+  moves among the cards shown.
 - **New Game is a `longjmp`.** The menu command arrives inside the event
   loop, which may be deep inside a CPU turn or a prompt. Rather than thread
   an "abandon" flag through the shared game loop, `main.c` jumps straight
