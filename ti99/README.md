@@ -15,7 +15,7 @@ This is the only TMS9900 machine here, and the only 16-bit CPU besides the
 | `,` `.` | Move the hand cursor left / right |
 | `SPACE` | Play the selected card, or confirm |
 | `U` | Draw a card |
-| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot and play it |
+| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot and play it (counted from the first card shown: past twenty cards the hand scrolls, and `<` `>` say there are more) |
 
 The TI has no dedicated cursor keys — the arrows are `FCTN`+`S/D/E/X` and come
 back as control codes rather than plain ASCII — so movement uses the same

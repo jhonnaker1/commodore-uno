@@ -404,7 +404,10 @@ the host.
 Common across every port: joystick (where the hardware has a port) or
 keyboard — cursor left/right to pick a card, space/return to play or
 confirm, cursor up to draw, or jump straight to a card with `1`-`9`, `0`,
-`A`-`J`.
+`A`-`J`. A hand shows twenty cards (eighteen in the Amiga's text build);
+past that it scrolls with the cursor, `<` and `>` say there are more, and
+the slot keys count from the first card shown, so `1` is always the
+leftmost card on screen.
 
 Five machines can't offer cursor keys and substitute for them. Four use the
 same comma/period fallback — `,` and `.` to move, `U` to draw (`D` is spoken

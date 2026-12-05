@@ -117,14 +117,39 @@ void ui_draw_table(GameState *g) {
     f256_puts(INFO_X, CARD_Y + 3, g->direction > 0 ? "DIR ->" : "DIR <-", white);
 }
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
-    unsigned char n = p->count > HAND_VISIBLE ? HAND_VISIBLE : p->count;
+    unsigned char n = hand_window(p->count, cursor);
     unsigned char i, stride, w, startx;
 
     f256_fill(0, HAND_Y - 1, 80, 5, ' ', FELT);
     if (n == 0) return;
-    if (cursor >= n) cursor = 0;
+    if ((unsigned char)(cursor - hand_first) >= n) cursor = hand_first;
 
     stride = (unsigned char)(76u / n);
     if (stride > 8) stride = 8;
@@ -135,12 +160,15 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
 
     for (i = 0; i < n; i++) {
         unsigned char x = startx + i * stride;
-        card_tile(x, HAND_Y, w, 3, p->hand[i].color, p->hand[i].value);
-        if (i == cursor) {
+        card_tile(x, HAND_Y, w, 3, p->hand[hand_first + i].color, p->hand[hand_first + i].value);
+        if (hand_first + i == cursor) {
             f256_fill(x, HAND_Y - 1, w, 1, ' ', F256_COLOR(FC_BLACK, FC_YELLOW));
             f256_fill(x, HAND_Y + 3, w, 1, ' ', F256_COLOR(FC_BLACK, FC_YELLOW));
         }
     }
+    /* more cards than fit: arrows say which way the rest are */
+    if (hand_first > 0) f256_put(1, HAND_Y + 1, '<', FELT);
+    if (hand_first + n < p->count) f256_put(78, HAND_Y + 1, '>', FELT);
 }
 
 void ui_message(const char *line1, const char *line2) {

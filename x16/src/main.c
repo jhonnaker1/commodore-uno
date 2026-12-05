@@ -255,6 +255,7 @@ static unsigned char human_turn(GameState *g) {
         }
         pressed = joy_pressed();
         qs = joy_quick_select();
+        if (qs != IN_NONE) qs = (unsigned char)(qs + ui_hand_first()); /* keys count from the first card shown */
         if (pressed & IN_RIGHT) {
             if (cursor + 1 < g->players[0].count) cursor++;
             redraw = 1;

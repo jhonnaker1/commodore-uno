@@ -35,7 +35,7 @@ make run MAME_DIR=/path/to/mame-foenix256k SDCARD=/path/to/sdcard.img
 
 Controls are **keyboard**: `,` and `.` move the selection, **space** (or
 return) plays the selected card, **U** draws, and `1`-`9`/`0`/`A`-`J` jump
-straight to a hand slot. On the title screen press space to deal; a wild
+straight to a hand slot (counted from the first card shown: past twenty cards the hand scrolls, and `<` `>` say there are more). On the title screen press space to deal; a wild
 card's colour picker uses `,` / `.` then space.
 
 ## What makes this port different

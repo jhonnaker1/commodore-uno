@@ -208,10 +208,35 @@ void ui_draw_table(GameState *g)
                GC_WHITE);
 }
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor)
 {
     Player *p = &g->players[0];
-    unsigned char i, n = p->count > HAND_VISIBLE ? HAND_VISIBLE : p->count;
+    unsigned char i, n = hand_window(p->count, cursor);
 
     clear_band(HAND_Y - 4, HELP_Y - (HAND_Y - 4));
     for (i = 0; i < n; i++) {
@@ -220,12 +245,16 @@ void ui_draw_hand(GameState *g, unsigned char cursor)
         int x = col * CARD_STEP + 4;
         int y = HAND_Y + row * HAND_STRIDE;
 
-        card_face(x, y, p->hand[i].color, p->hand[i].value);
-        if (i == cursor) {
+        card_face(x, y, p->hand[hand_first + i].color, p->hand[hand_first + i].value);
+        if (hand_first + i == cursor) {
             gfx_frame_rect(x - 2, y - 2, GFX_CARD_W + 4, GFX_CARD_H + 4, GC_YELLOW);
             gfx_frame_rect(x - 1, y - 1, GFX_CARD_W + 2, GFX_CARD_H + 2, GC_YELLOW);
         }
     }
+    /* more cards than fit: arrows say which way the rest are */
+    gfx_fill_rect(GFX_W - 3 * FW, HELP_Y, 3 * FW, FH, GC_FELT);
+    if (hand_first > 0) gfx_text_t(GFX_W - 3 * FW, HELP_Y, "<", GC_WHITE);
+    if (hand_first + n < p->count) gfx_text_t(GFX_W - FW, HELP_Y, ">", GC_WHITE);
 }
 
 void ui_message(const char *line1, const char *line2)

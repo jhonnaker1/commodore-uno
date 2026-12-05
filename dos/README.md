@@ -25,7 +25,7 @@ Three builds, one codebase, picked by what card you have:
 | ↑ ↓ | Move between the two rows of ten |
 | `SPACE` / `ENTER` | Play the selected card, or confirm |
 | `U` | Draw a card |
-| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot |
+| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot (counted from the first card shown: past twenty cards the hand scrolls, and `<` `>` say there are more) |
 | `ESC` | Quit to DOS |
 
 Real arrow keys, which most machines in this repo cannot manage — the

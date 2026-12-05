@@ -184,6 +184,31 @@ static char label_char(unsigned char idx) {
    chunk of work off the game's single heaviest screen update). */
 static unsigned char prev_had_row2 = 0;
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
     unsigned char i, x, y, label_y, shown, row_count, start_x;
@@ -201,7 +226,7 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
     }
     prev_had_row2 = has_row2;
 
-    shown = (p->count > HAND_VISIBLE) ? HAND_VISIBLE : p->count;
+    shown = hand_window(p->count, cursor);
 
     /* Center each row's cards rather than left-packing them, so a typical
        (well under 11-card) hand doesn't look stranded on the left half of
@@ -217,8 +242,8 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
         x = start_x + (i % HAND_PER_ROW) * HAND_STRIDE;
         y = (i < HAND_PER_ROW) ? HAND_Y : HAND2_Y;
         label_y = (i < HAND_PER_ROW) ? LABEL1_Y : LABEL2_Y;
-        draw_card_box(x, y, p->hand[i], 1, NONE);
-        if (i == cursor) {
+        draw_card_box(x, y, p->hand[hand_first + i], 1, NONE);
+        if (hand_first + i == cursor) {
             scr_put(x + 1, label_y, '[', COL_YELLOW);
             scr_put(x + 2, label_y, label_char(i), COL_YELLOW);
             scr_put(x + 3, label_y, ']', COL_YELLOW);
@@ -226,6 +251,9 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
             scr_put(x + 2, label_y, label_char(i), COL_LTGRAY);
         }
     }
+    /* more cards than fit: arrows say which way the rest are */
+    if (hand_first > 0) scr_put(15, HAND_LABEL_Y, '<', COL_YELLOW);
+    if (hand_first + shown < p->count) scr_put(17, HAND_LABEL_Y, '>', COL_YELLOW);
 }
 
 void ui_message(const char *line1, const char *line2) {

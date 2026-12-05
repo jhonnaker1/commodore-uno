@@ -53,7 +53,9 @@ control. On top of the tiles it matches the C64/VBXE feature set:
   (`x16snd.c`).
 
 Input is joystick (cc65's `cx16` joystick driver, SNES pad) or keyboard
-(cursor keys + space/return, or `1`-`9`/`0`/`A`-`J` to jump to a card).
+(cursor keys + space/return, or `1`-`9`/`0`/`A`-`J` to jump to a card,
+counted from the first card shown: past twenty cards the hand scrolls, and
+`<` `>` say there are more).
 
 ## Notes from bringing it up
 

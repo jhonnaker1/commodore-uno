@@ -109,6 +109,31 @@ void ui_draw_table(GameState *g) {
     scr_puts(9, TABLE_Y + 2, g->direction > 0 ? "DIR:>" : "DIR:<", COL_WHITE);
 }
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
     unsigned char i, x, y, shown;
@@ -119,17 +144,20 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
 
     scr_fill_rect(0, HAND_Y, COLS, 5, 32, COL_BLACK);
 
-    shown = (p->count > HAND_VISIBLE) ? HAND_VISIBLE : p->count;
+    shown = hand_window(p->count, cursor);
 
     for (i = 0; i < shown; i++) {
         x = (i % 4) * 5;
         y = (unsigned char)(HAND_Y + i / 4);
-        scr_put(x, y, i == cursor ? '[' : ' ', COL_WHITE);
+        scr_put(x, y, hand_first + i == cursor ? '[' : ' ', COL_WHITE);
         scr_put(x + 1, y, label_char(i), COL_WHITE);
-        scr_put(x + 2, y, color_letter(p->hand[i].color, NONE), card_color(p->hand[i].color));
-        scr_put(x + 3, y, value_char(p->hand[i]), card_color(p->hand[i].color));
-        scr_put(x + 4, y, i == cursor ? ']' : ' ', COL_WHITE);
+        scr_put(x + 2, y, color_letter(p->hand[hand_first + i].color, NONE), card_color(p->hand[hand_first + i].color));
+        scr_put(x + 3, y, value_char(p->hand[hand_first + i]), card_color(p->hand[hand_first + i].color));
+        scr_put(x + 4, y, hand_first + i == cursor ? ']' : ' ', COL_WHITE);
     }
+    /* more cards than fit: arrows say which way the rest are */
+    if (hand_first > 0) scr_put(10, HAND_LABEL_Y, '<', COL_WHITE);
+    if (hand_first + shown < p->count) scr_put(12, HAND_LABEL_Y, '>', COL_WHITE);
 }
 
 void ui_message(const char *line1, const char *line2) {

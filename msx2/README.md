@@ -15,7 +15,7 @@ MSX2+ and turbo R, which are supersets of it.
 | ← → | Move the hand cursor |
 | `SPACE` or `RETURN` | Play the selected card, or confirm |
 | `U` or ↑ | Draw a card |
-| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot and play it |
+| `1`-`9`, `0`, `A`-`J` | Jump straight to that hand slot and play it (counted from the first card shown: past twenty cards the hand scrolls, and `<` `>` say there are more) |
 
 A joystick in port 1 works everywhere the cursor keys and space do. The BIOS
 reports the cursor keys and a real joystick through the same call, so the

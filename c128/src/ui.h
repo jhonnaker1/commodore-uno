@@ -10,6 +10,9 @@ void ui_draw_frame(void);
 void ui_draw_opponents(GameState *g);
 void ui_draw_table(GameState *g);
 void ui_draw_hand(GameState *g, unsigned char cursor);
+/* The hand's index of the first card ui_draw_hand() drew: past
+   HAND_VISIBLE cards the hand scrolls, and slot keys count from here. */
+unsigned char ui_hand_first(void);
 void ui_message(const char *line1, const char *line2);
 void ui_draw_color_picker(unsigned char selected);
 void ui_clear_color_picker(void);

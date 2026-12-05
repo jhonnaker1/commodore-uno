@@ -149,6 +149,7 @@ static unsigned char human_turn(GameState *g)
         wait_vsync();
         pressed = joy_pressed();
         qs = joy_quick_select();
+        if (qs != IN_NONE) qs = (unsigned char)(qs + ui_hand_first()); /* keys count from the first card shown */
         if (joy_quit_requested()) return 1;
 
         if (pressed & IN_RIGHT) {

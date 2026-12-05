@@ -26,7 +26,7 @@ if yours live elsewhere. `make run` copies the binary into an emulated
 GEMDOS drive and autostarts it.
 
 Controls are **keyboard**: left/right pick a card, space plays it, up draws,
-and `1`-`9`/`0`/`A`-`J` jump straight to a hand slot.
+and `1`-`9`/`0`/`A`-`J` jump straight to a hand slot (counted from the first card shown: past twenty cards the hand scrolls, and `<` `>` say there are more).
 
 ## What makes this port different
 

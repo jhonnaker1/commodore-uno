@@ -164,6 +164,31 @@ void ui_draw_table(GameState *g) {
     draw_tile(TABLE_TILE_X, TABLE_Y, tile_col, value_char(g->top_card));
 }
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
     unsigned char i, x, y, shown, col;
@@ -174,7 +199,7 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
 
     scr_fill_rect(0, HAND_Y, COLS, 2 * SLOT_H, ' ', COL_BLACK);
 
-    shown = (p->count > HAND_VISIBLE) ? HAND_VISIBLE : p->count;
+    shown = hand_window(p->count, cursor);
 
     /* Dim any card that can't be legally played on the CURRENT top card,
        whoever's turn it is. Keying the dimming purely to (card, top card)
@@ -183,15 +208,18 @@ void ui_draw_hand(GameState *g, unsigned char cursor) {
        flipping bright/dim every time the turn passes between you and the
        CPUs (which read as distracting flicker). */
     for (i = 0; i < shown; i++) {
-        unsigned char playable = is_legal(g, p->hand[i]);
+        unsigned char playable = is_legal(g, p->hand[hand_first + i]);
         hand_slot_pos(i, &x, &y);
-        col = playable ? card_tile_color(p->hand[i].color, NONE) : dim_tile(p->hand[i].color);
-        draw_tile(x, y, col, value_char(p->hand[i]));
+        col = playable ? card_tile_color(p->hand[hand_first + i].color, NONE) : dim_tile(p->hand[hand_first + i].color);
+        draw_tile(x, y, col, value_char(p->hand[hand_first + i]));
         scr_put((unsigned char)(x + 1), (unsigned char)(y + 3), (unsigned char)label_char(i), COL_WHITE);
-        if (i == cursor) {
+        if (hand_first + i == cursor) {
             draw_sel_bars(x, y, TILE_SELECTED);
         }
     }
+    /* more cards than fit: arrows say which way the rest are */
+    if (hand_first > 0) scr_put(16, HAND_LABEL_Y, '<', COL_WHITE);
+    if (hand_first + shown < p->count) scr_put(18, HAND_LABEL_Y, '>', COL_WHITE);
 }
 
 void ui_message(const char *line1, const char *line2) {
@@ -327,6 +355,7 @@ void ui_game_over_screen(unsigned char human_won, unsigned char winner_idx) {
    extras; see ui_vbxe.h) ---- */
 
 void ui_hand_card_pos(unsigned char index, unsigned char *col, unsigned char *row) {
+    if (index >= hand_first) index = (unsigned char)(index - hand_first);
     hand_slot_pos(index, col, row);
 }
 
@@ -355,7 +384,7 @@ unsigned char ui_suit_color(unsigned char color) {
    for half the blink cycle the way the old single brackets did. */
 void ui_blink_cursor(unsigned char cursor, unsigned char on) {
     unsigned char x, y;
-    hand_slot_pos(cursor, &x, &y);
+    hand_slot_pos((unsigned char)(cursor - hand_first), &x, &y);
     draw_sel_bars(x, y, on ? TILE_SELECTED : TILE_SEL_DIM);
 }
 
