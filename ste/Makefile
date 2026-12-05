@@ -28,10 +28,14 @@ all: $(OUT)
 
 smoke: $(OUT_SMOKE)
 
-$(OUT): $(SRC) $(HDRS)
+# build/ isn't in git (a fresh clone has none), so make it first.
+build:
+	mkdir -p build
+
+$(OUT): $(SRC) $(HDRS) | build
 	$(VC) $(CFLAGS) -o $(OUT) $(SRC)
 
-$(OUT_SMOKE): $(SRC_SMOKE) $(HDRS)
+$(OUT_SMOKE): $(SRC_SMOKE) $(HDRS) | build
 	$(VC) $(CFLAGS) -o $(OUT_SMOKE) $(SRC_SMOKE)
 
 # Hatari autostarts the program off an emulated GEMDOS drive.
