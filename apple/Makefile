@@ -1,6 +1,6 @@
 CC65_TARGET = apple2enh
 CFG = apple2enh-system.cfg
-SRC = src/main.c src/applevid.c src/applesound.c src/input.c src/cards.c src/game.c src/ai.c src/ui.c
+SRC = src/main.c src/applevid.c src/applesound.c src/a2tone.s src/input.c src/cards.c src/game.c src/ai.c src/ui.c
 OUT = build/uno.system
 
 .PHONY: all clean
