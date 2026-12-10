@@ -27,7 +27,8 @@ void ui_event_reverse(unsigned char idx);
 void ui_event_draw(unsigned char idx, unsigned char count);
 void ui_event_uno(unsigned char idx);
 void ui_event_invalid(void);
-void ui_event_drew_one(unsigned char idx);
+/* got is 0 when no card came: the hand is full or both piles are empty */
+void ui_event_drew_one(unsigned char idx, unsigned char got);
 void ui_event_thinking(unsigned char idx);
 
 /* What is showing, so input.c knows whether the slot keys (1-9, 0, A-J)

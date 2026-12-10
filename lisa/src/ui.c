@@ -454,8 +454,8 @@ void ui_event_invalid(void) {
     gfx_text(12, MSG_Y2, "That card doesn't match - pick another, or draw.", U, 0);
 }
 
-void ui_event_drew_one(unsigned char idx) {
-    event1(idx, " drew a card");
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
+    event1(idx, got ? " drew a card" : " could not draw");
 }
 
 void ui_event_thinking(unsigned char idx) {

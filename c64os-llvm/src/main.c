@@ -597,7 +597,8 @@ static void cpu_turn(void)
     } else {
         before = g.players[p].count;
         c = draw_card(&g, p);
-        /* An empty pile hands back a card that is not in the hand. */
+        /* With a full hand or both piles empty, the card handed back is
+           not in the hand. */
         if (g.players[p].count != before && is_legal(&g, c)) {
             unsigned char chosen = c.color == COLOR_WILD ? ai_choose_color(&g, p) : 0;
             sound_draw();
@@ -612,13 +613,15 @@ static void cpu_turn(void)
                 l_str(event_line, color_names[chosen]);
             }
         } else {
+            unsigned char got = g.players[p].count != before;
             end_turn_no_play(&g);
             l_begin(event_line);
             l_who(event_line, p);
-            l_str(event_line, " draws a card");
+            l_str(event_line, got ? " draws a card" : " could not draw");
             l_begin(effect_line);
             show();
-            sound_draw();
+            if (got)
+                sound_draw();
         }
     }
     show();
@@ -712,8 +715,17 @@ static void human_draw(void)
     unsigned char before = g.players[0].count;
     Card c = draw_card(&g, 0);
     invalid_flash = 0;
+    if (g.players[0].count == before) {
+        /* no card came: the hand is full or both piles are empty */
+        end_turn_no_play(&g);
+        l_begin(event_line);
+        l_str(event_line, "you could not draw");
+        l_begin(effect_line);
+        after_action();
+        return;
+    }
     sound_draw();
-    if (g.players[0].count != before && is_legal(&g, c)) {
+    if (is_legal(&g, c)) {
         cursor = (unsigned char)(g.players[0].count - 1);
         l_begin(event_line);
         l_str(event_line, "you draw ");

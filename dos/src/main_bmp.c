@@ -171,8 +171,8 @@ static unsigned char human_turn(GameState *g)
                 redraw = 1;
             } else {
                 drawn = draw_card(g, 0);
-                sfx_draw();
-                ui_event_drew_one(0);
+                if (drawn.color != NONE) sfx_draw();
+                ui_event_drew_one(0, drawn.color != NONE);
                 ui_draw_opponents(g);
                 ui_draw_hand(g, (unsigned char)(g->players[0].count - 1));
                 pause_and_flush(30);
@@ -215,8 +215,8 @@ static unsigned char cpu_turn(GameState *g, unsigned char idx)
     hand_idx = ai_choose_card(g, idx);
     if (hand_idx == NONE) {
         drawn = draw_card(g, idx);
-        sfx_draw();
-        ui_event_drew_one(idx);
+        if (drawn.color != NONE) sfx_draw();
+        ui_event_drew_one(idx, drawn.color != NONE);
         ui_draw_opponents(g);
         pause_frames(30);
         if (is_legal(g, drawn)) {

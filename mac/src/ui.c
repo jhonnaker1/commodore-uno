@@ -492,8 +492,8 @@ void ui_event_invalid(void) {
     gfx_end(MSG_Y2 - 13, MSG_BOT);
 }
 
-void ui_event_drew_one(unsigned char idx) {
-    event1(idx, " drew a card");
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
+    event1(idx, got ? " drew a card" : " could not draw");
 }
 
 void ui_event_thinking(unsigned char idx) {

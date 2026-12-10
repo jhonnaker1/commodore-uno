@@ -334,12 +334,12 @@ void ui_event_invalid(void)
     scr_puts(2, MSG_Y2, "THAT CARD DOES NOT MATCH!", A_RED);
 }
 
-void ui_event_drew_one(unsigned char idx)
+void ui_event_drew_one(unsigned char idx, unsigned char got)
 {
     int lx;
     clear_rows(MSG_Y1, 2);
     lx = player_label(2, MSG_Y1, idx, A_WHITE);
-    scr_puts(lx, MSG_Y1, "DREW A CARD", A_WHITE);
+    scr_puts(lx, MSG_Y1, got ? "DREW A CARD" : "COULD NOT DRAW", A_WHITE);
 }
 
 void ui_event_thinking(unsigned char idx)

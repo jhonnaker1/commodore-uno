@@ -247,10 +247,10 @@ void ui_event_invalid(void) {
     text(8, MSG_Y2, "THAT CARD DOES NOT MATCH!", GC_RED);
 }
 
-void ui_event_drew_one(unsigned char idx) {
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
     clear_area(0, MSG_Y1 - 8, 320, 28);
     player_label(8, MSG_Y1, idx, GC_WHITE);
-    text(40, MSG_Y1, "DREW A CARD", GC_WHITE);
+    text(40, MSG_Y1, got ? "DREW A CARD" : "COULD NOT DRAW", GC_WHITE);
 }
 
 void ui_event_thinking(unsigned char idx) {

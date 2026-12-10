@@ -242,11 +242,11 @@ void ui_event_invalid(void) {
     text(4, MSG_Y2, "THAT CARD DOES NOT MATCH!", GC_RED);
 }
 
-void ui_event_drew_one(unsigned char idx) {
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
     int lx;
     clear_area(0, MSG_Y1, 320, 20);
     lx = player_label(4, MSG_Y1, idx, GC_WHITE);
-    text(lx, MSG_Y1, "DREW A CARD", GC_WHITE);
+    text(lx, MSG_Y1, got ? "DREW A CARD" : "COULD NOT DRAW", GC_WHITE);
 }
 
 void ui_event_thinking(unsigned char idx) {

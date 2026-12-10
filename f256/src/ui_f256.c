@@ -281,11 +281,11 @@ void ui_event_invalid(void) {
     f256_puts(2, MSG_Y2, "THAT CARD DOES NOT MATCH!", F256_COLOR(FC_RED, FC_FELT));
 }
 
-void ui_event_drew_one(unsigned char idx) {
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
     unsigned char lx;
     clear_rows(MSG_Y1, 1);
     lx = player_label(2, MSG_Y1, idx, FC_WHITE);
-    f256_puts(lx, MSG_Y1, "DREW A CARD", F256_COLOR(FC_WHITE, FC_FELT));
+    f256_puts(lx, MSG_Y1, got ? "DREW A CARD" : "COULD NOT DRAW", F256_COLOR(FC_WHITE, FC_FELT));
 }
 
 void ui_event_thinking(unsigned char idx) {

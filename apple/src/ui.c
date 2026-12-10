@@ -218,11 +218,11 @@ void ui_event_invalid(void) {
     scr_puts(1, MSG_Y2, "THAT CARD DOES NOT MATCH!", 0);
 }
 
-void ui_event_drew_one(unsigned char idx) {
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
     unsigned char x;
     scr_fill_rect(0, MSG_Y1, COLS, 2);
     x = player_label(1, MSG_Y1, idx);
-    scr_puts(x, MSG_Y1, "NO LEGAL CARD, DREW ONE", 0);
+    scr_puts(x, MSG_Y1, got ? "NO LEGAL CARD, DREW ONE" : "COULD NOT DRAW", 0);
 }
 
 void ui_event_thinking(unsigned char idx) {

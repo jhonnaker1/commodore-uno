@@ -227,11 +227,11 @@ void ui_event_invalid(void) {
     scr_puts(1, MSG_Y2, "NO MATCH!", COL_WHITE);
 }
 
-void ui_event_drew_one(unsigned char idx) {
+void ui_event_drew_one(unsigned char idx, unsigned char got) {
     unsigned char x;
     scr_fill_rect(0, MSG_Y1, COLS, 2, 32, COL_BLACK);
     x = player_label(1, MSG_Y1, idx);
-    scr_puts(x, MSG_Y1, "DREW 1", COL_WHITE);
+    scr_puts(x, MSG_Y1, got ? "DREW 1" : "COULD NOT DRAW", COL_WHITE);
 }
 
 void ui_event_thinking(unsigned char idx) {

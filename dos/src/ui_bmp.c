@@ -378,12 +378,12 @@ void ui_event_invalid(void)
     gfx_text_t(8, MSG_Y2, "THAT CARD DOES NOT MATCH!", GC_LRED);
 }
 
-void ui_event_drew_one(unsigned char idx)
+void ui_event_drew_one(unsigned char idx, unsigned char got)
 {
     int lx;
     clear_band(MSG_Y1, MSG_CLR_H);
     lx = player_label(8, MSG_Y1, idx, GC_WHITE);
-    gfx_text_t(lx, MSG_Y1, "DREW A CARD", GC_WHITE);
+    gfx_text_t(lx, MSG_Y1, got ? "DREW A CARD" : "COULD NOT DRAW", GC_WHITE);
 }
 
 void ui_event_thinking(unsigned char idx)
