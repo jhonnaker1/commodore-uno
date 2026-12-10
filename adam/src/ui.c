@@ -51,7 +51,8 @@ static unsigned char card_color(unsigned char color, unsigned char color_overrid
     }
 }
 
-/* '1'-'9', '0', then 'A'-'J' for slots 0-19 (the quick-play keys). */
+/* '1'-'9', '0', then 'A'-'J' for the twenty cards shown (the quick-play
+   keys). */
 static char label_char(unsigned char idx) {
     if (idx < 9) return (char)('1' + idx);
     if (idx == 9) return '0';
@@ -146,34 +147,56 @@ void ui_draw_table(GameState *g) {
     scr_puts(24, TABLE_Y + 1, g->direction > 0 ? "->" : "<-", COL_NORMAL);
 }
 
+/* Past HAND_VISIBLE cards the hand scrolls: the window follows the
+   cursor, and stays where it is while the cursor is inside it, so a card's
+   slot key (which counts from the first card shown) doesn't change under
+   the player. Returns how many cards to draw from hand_first. */
+static unsigned char hand_first;
+
+unsigned char ui_hand_first(void) {
+    return hand_first;
+}
+
+static unsigned char hand_window(unsigned char count, unsigned char cursor) {
+    unsigned char first = hand_first;
+    if (count <= HAND_VISIBLE) {
+        hand_first = 0;
+        return count;
+    }
+    if (cursor < first) first = cursor;
+    else if (cursor >= first + HAND_VISIBLE)
+        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
+    if (first > count - HAND_VISIBLE)
+        first = (unsigned char)(count - HAND_VISIBLE);
+    hand_first = first;
+    return HAND_VISIBLE;
+}
+
 void ui_draw_hand(GameState *g, unsigned char cursor) {
     Player *p = &g->players[0];
-    unsigned char i, x, y, n, idx, first = 0, col;
+    unsigned char i, x, y, n, idx, col;
 
     scr_fill_rect(0, HAND_LABEL_Y, COLS, 1);
     scr_puts(1, HAND_LABEL_Y, "YOUR HAND:", COL_NORMAL);
     scr_put_num(12, HAND_LABEL_Y, p->count);
 
-    if (p->count > HAND_VISIBLE && cursor >= HAND_VISIBLE)
-        first = (unsigned char)(cursor - (HAND_VISIBLE - 1));
-    n = (unsigned char)(p->count - first);
-    if (n > HAND_VISIBLE) n = HAND_VISIBLE;
+    n = hand_window(p->count, cursor);
 
     scr_fill_rect(0, HAND_Y, COLS, HAND_ROWS * 2 - 1);
     for (i = 0; i < n; i++) {
-        idx = (unsigned char)(first + i);
+        idx = (unsigned char)(hand_first + i);
         col = (idx == cursor) ? COL_SELECTED : card_color(p->hand[idx].color, NONE);
         x = (unsigned char)(1 + (i % CARDS_PER_ROW) * CARD_W);
         y = (unsigned char)(HAND_Y + (i / CARDS_PER_ROW) * 2);
-        /* the slot keys reach the first twenty cards */
-        if (idx < HAND_VISIBLE) scr_put(x, y, label_char(idx), COL_NORMAL);
+        /* the slot keys count from the first card shown */
+        scr_put(x, y, label_char(i), COL_NORMAL);
         draw_tile((unsigned char)(x + 1), y,
                   color_letter(p->hand[idx].color, NONE),
                   value_char(p->hand[idx]), col);
     }
     /* more cards than fit: arrows say which way they are */
-    if (first > 0) scr_put(0, HAND_Y, '<', COL_NORMAL);
-    if (first + n < p->count) scr_put(COLS - 1, HAND_Y + (HAND_ROWS - 1) * 2, '>', COL_NORMAL);
+    if (hand_first > 0) scr_put(0, HAND_Y, '<', COL_NORMAL);
+    if (hand_first + n < p->count) scr_put(COLS - 1, HAND_Y + (HAND_ROWS - 1) * 2, '>', COL_NORMAL);
     mode = UI_MODE_GAME;
 }
 

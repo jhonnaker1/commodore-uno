@@ -49,7 +49,8 @@ codes, so each card colour has its own copy of the 23 glyphs a card face
 needs, and a card is drawn from its colour's copy (see
 [`src/adamhw.c`](src/adamhw.c)). The hand shows twenty cards, four rows
 of six; with more, it scrolls with the cursor, and `<` and `>` say there
-are more.
+are more. The window stays put while the cursor is inside it, and the
+slot keys count from the first card shown.
 
 Drawing goes into a copy of the screen in RAM, and the rows changed are
 sent to the VDP at the start of each vertical blank, when it takes bytes
