@@ -276,13 +276,13 @@ void ui_event_challenge_result(unsigned char victim, unsigned char player, unsig
     char a[48];
     char b[48];
     player_name(a, victim);
-    strcat(a, " challenges!");
+    strcat(a, victim == 0 ? " challenge!" : " challenges!");
     if (succeeded) {
         player_name(b, player);
-        strcat(b, " had a match and draws 4");
+        strcat(b, player == 0 ? " had a match and draw 4" : " had a match and draws 4");
     } else {
         player_name(b, victim);
-        strcat(b, " was wrong and draws 6");
+        strcat(b, victim == 0 ? " were wrong and draw 6" : " was wrong and draws 6");
     }
     mode = UI_MODE_GAME;
     ui_message(a, b);

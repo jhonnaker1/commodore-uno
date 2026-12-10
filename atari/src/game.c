@@ -34,22 +34,24 @@ void clear_flags(GameState *g) {
     g->flag_draw_count = 0;
 }
 
+/* Draw the top card into a player's hand and return it. When no card can
+   go in -- the hand is full, or both piles are empty -- nothing moves and
+   the card returned is no card at all: is_legal() turns it down, so a
+   caller that plays the card it drew when it can plays nothing, and the
+   last card already in the hand is never played in its place. */
 Card draw_card(GameState *g, unsigned char player_idx) {
     Card c;
     Player *p = &g->players[player_idx];
 
+    c.color = NONE;
+    c.value = NONE;
+    if (p->count >= MAX_HAND) return c;
     reshuffle_if_needed(g);
-    if (g->draw_count == 0) {
-        c.color = COLOR_WILD;
-        c.value = VAL_WILD;
-        return c;
-    }
+    if (g->draw_count == 0) return c;
     c = g->draw_pile[g->draw_count - 1];
     g->draw_count--;
-    if (p->count < MAX_HAND) {
-        p->hand[p->count] = c;
-        p->count++;
-    }
+    p->hand[p->count] = c;
+    p->count++;
     return c;
 }
 

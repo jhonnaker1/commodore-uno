@@ -329,13 +329,13 @@ void ui_event_challenge_result(unsigned char victim, unsigned char player,
     int lx;
     clear_band(MSG_Y1, MSG_CLR_H);
     lx = player_label(8, MSG_Y1, victim, GC_WHITE);
-    gfx_text_t(lx, MSG_Y1, "CHALLENGES!", GC_WHITE);
+    gfx_text_t(lx, MSG_Y1, victim == 0 ? "CHALLENGE!" : "CHALLENGES!", GC_WHITE);
     if (succeeded) {
         lx = player_label(8, MSG_Y2, player, GC_LRED);
-        gfx_text_t(lx, MSG_Y2, "HAD A MATCH - DRAWS 4", GC_LRED);
+        gfx_text_t(lx, MSG_Y2, player == 0 ? "HAD A MATCH - DRAW 4" : "HAD A MATCH - DRAWS 4", GC_LRED);
     } else {
         lx = player_label(8, MSG_Y2, victim, GC_LRED);
-        gfx_text_t(lx, MSG_Y2, "WAS WRONG - DRAWS 6", GC_LRED);
+        gfx_text_t(lx, MSG_Y2, victim == 0 ? "WERE WRONG - DRAW 6" : "WAS WRONG - DRAWS 6", GC_LRED);
     }
 }
 

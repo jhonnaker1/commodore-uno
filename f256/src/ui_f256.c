@@ -237,13 +237,13 @@ void ui_event_challenge_result(unsigned char victim, unsigned char player, unsig
     unsigned char lx;
     clear_rows(MSG_Y1, 2);
     lx = player_label(2, MSG_Y1, victim, FC_WHITE);
-    f256_puts(lx, MSG_Y1, "CHALLENGES!", F256_COLOR(FC_WHITE, FC_FELT));
+    f256_puts(lx, MSG_Y1, victim == 0 ? "CHALLENGE!" : "CHALLENGES!", F256_COLOR(FC_WHITE, FC_FELT));
     if (succeeded) {
         lx = player_label(2, MSG_Y2, player, FC_RED);
-        f256_puts(lx, MSG_Y2, "HAD A MATCH - DRAWS 4", r);
+        f256_puts(lx, MSG_Y2, player == 0 ? "HAD A MATCH - DRAW 4" : "HAD A MATCH - DRAWS 4", r);
     } else {
         lx = player_label(2, MSG_Y2, victim, FC_RED);
-        f256_puts(lx, MSG_Y2, "WAS WRONG - DRAWS 6", r);
+        f256_puts(lx, MSG_Y2, victim == 0 ? "WERE WRONG - DRAW 6" : "WAS WRONG - DRAWS 6", r);
     }
 }
 

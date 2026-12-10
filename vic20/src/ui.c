@@ -263,7 +263,7 @@ void ui_event_challenge_result(unsigned char victim, unsigned char player, unsig
     scr_puts(x, MSG_Y1, "CHALLNG!", COL_WHITE);
     if (succeeded) {
         x = player_label(1, MSG_Y2, player);
-        scr_puts(x, MSG_Y2, "DRAWS 4", COL_WHITE);
+        scr_puts(x, MSG_Y2, player == 0 ? "DRAW 4" : "DRAWS 4", COL_WHITE);
     } else {
         x = player_label(1, MSG_Y2, victim);
         scr_puts(x, MSG_Y2, "WRONG-6", COL_WHITE);

@@ -253,13 +253,13 @@ void ui_event_challenge_result(unsigned char victim, unsigned char player, unsig
     unsigned char x;
     scr_fill_rect(0, MSG_Y1, COLS, 2);
     x = player_label(1, MSG_Y1, victim);
-    scr_puts(x, MSG_Y1, "CHALLENGES!", 0);
+    scr_puts(x, MSG_Y1, victim == 0 ? "CHALLENGE!" : "CHALLENGES!", 0);
     if (succeeded) {
         x = player_label(1, MSG_Y2, player);
-        scr_puts(x, MSG_Y2, "HAD A MATCH - DRAWS 4", 0);
+        scr_puts(x, MSG_Y2, player == 0 ? "HAD A MATCH - DRAW 4" : "HAD A MATCH - DRAWS 4", 0);
     } else {
         x = player_label(1, MSG_Y2, victim);
-        scr_puts(x, MSG_Y2, "WAS WRONG - DRAWS 6", 0);
+        scr_puts(x, MSG_Y2, victim == 0 ? "WERE WRONG - DRAW 6" : "WAS WRONG - DRAWS 6", 0);
     }
 }
 

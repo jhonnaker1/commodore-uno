@@ -206,13 +206,13 @@ void ui_draw_challenge_prompt(unsigned char victim, unsigned char player, unsign
 void ui_event_challenge_result(unsigned char victim, unsigned char player, unsigned char succeeded) {
     clear_area(0, MSG_Y1 - 8, 320, 28);
     player_label(8, MSG_Y1, victim, GC_WHITE);
-    text(40, MSG_Y1, "CHALLENGES!", GC_WHITE);
+    text(40, MSG_Y1, victim == 0 ? "CHALLENGE!" : "CHALLENGES!", GC_WHITE);
     if (succeeded) {
         player_label(8, MSG_Y2, player, GC_RED);
-        text(40, MSG_Y2, "HAD A MATCH - DRAWS 4", GC_RED);
+        text(40, MSG_Y2, player == 0 ? "HAD A MATCH - DRAW 4" : "HAD A MATCH - DRAWS 4", GC_RED);
     } else {
         player_label(8, MSG_Y2, victim, GC_RED);
-        text(40, MSG_Y2, "WAS WRONG - DRAWS 6", GC_RED);
+        text(40, MSG_Y2, victim == 0 ? "WERE WRONG - DRAW 6" : "WAS WRONG - DRAWS 6", GC_RED);
     }
 }
 
